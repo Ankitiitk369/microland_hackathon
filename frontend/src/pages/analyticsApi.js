@@ -12,6 +12,7 @@ export async function requestData(path, options = {}) {
 
   if (!response.ok || payload?.error) {
     const error = payload?.error;
+    const message = error?.message || `Request failed (HTTP ${response.status}).`;
     const details = error?.details;
     const detailMessage = Array.isArray(details)
       ? details.map((detail) => (
@@ -22,7 +23,7 @@ export async function requestData(path, options = {}) {
         : details && typeof details === 'object'
           ? JSON.stringify(details)
           : '';
-    throw new Error([error?.message || `Request failed (HTTP ${response.status}).`, detailMessage]
+    throw new Error([message, detailMessage === message ? '' : detailMessage]
       .filter(Boolean)
       .join(' '));
   }

@@ -1,8 +1,9 @@
 # QuickBite data and AI backend
 
-Python/FastAPI module for CSV ingestion, batched sentiment/theme classification,
-SQLite-backed classification caching, progress reporting, and the agreed API
-contract. It owns only the backend; the frontend modules remain untouched.
+Python/FastAPI service for CSV ingestion, batched sentiment/theme
+classification, SQLite-backed classification caching, progress reporting, and
+the agreed API contract. The React frontend in `../frontend` consumes these
+endpoints; the backend remains the source of truth for feedback and analysis.
 
 ## Run locally
 
