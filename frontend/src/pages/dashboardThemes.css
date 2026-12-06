@@ -1,0 +1,293 @@
+.qb-analytics {
+  min-height: 80vh;
+  padding: 28px;
+  color: #18334c;
+  background: #f5f8fc;
+  font-family: system-ui, sans-serif;
+}
+
+.qb-page-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 20px;
+  margin-bottom: 20px;
+}
+
+.qb-page-header h1 {
+  margin: 0;
+  font-size: 30px;
+}
+
+.qb-page-header p {
+  margin: 7px 0 0;
+  color: #60758a;
+}
+
+.qb-page-header .qb-eyebrow {
+  margin: 0 0 7px;
+  color: #5276d8;
+  font-size: 11px;
+  font-weight: 750;
+  letter-spacing: .12em;
+}
+
+.qb-filters,
+.qb-kpis,
+.qb-chart-grid,
+.qb-theme-grid {
+  display: grid;
+  gap: 14px;
+}
+
+.qb-filters {
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  align-items: end;
+  margin: 18px 0;
+  padding: 16px;
+  border: 1px solid #dbe5ef;
+  border-radius: 12px;
+  background: #fff;
+}
+
+.qb-filters label {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 6px;
+  color: #49637b;
+  font-size: 12px;
+  font-weight: 650;
+}
+
+.qb-filters input,
+.qb-filters select,
+.qb-button {
+  min-height: 38px;
+  padding: 8px 10px;
+  border: 1px solid #c6d6e5;
+  border-radius: 7px;
+  background: #fff;
+  color: #18334c;
+  font: inherit;
+}
+
+.qb-button {
+  border-color: #245eaa;
+  background: #245eaa;
+  color: #fff;
+  font-size: 13px;
+  font-weight: 650;
+  cursor: pointer;
+}
+
+.qb-button-secondary {
+  align-self: end;
+  border-color: #c6d6e5;
+  background: #fff;
+  color: #245eaa;
+}
+
+.qb-button:hover,
+.qb-theme-card:hover {
+  filter: brightness(.97);
+}
+
+.qb-kpis {
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  margin: 18px 0;
+}
+
+.qb-kpi,
+.qb-panel,
+.qb-theme-card {
+  border: 1px solid #dbe5ef;
+  border-radius: 12px;
+  background: #fff;
+  box-shadow: 0 2px 8px rgb(34 65 96 / 4%);
+}
+
+.qb-kpi {
+  padding: 16px 18px;
+}
+
+.qb-kpi span {
+  display: block;
+  color: #60758a;
+  font-size: 13px;
+}
+
+.qb-kpi small {
+  font-size: 11px;
+}
+
+.qb-kpi strong {
+  display: block;
+  margin-top: 7px;
+  color: #18334c;
+  font-size: 26px;
+}
+
+.qb-chart-grid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.qb-panel {
+  min-width: 0;
+  padding: 18px;
+}
+
+.qb-panel h2 {
+  margin: 0;
+  font-size: 17px;
+}
+
+.qb-chart-wide {
+  grid-column: 1 / -1;
+}
+
+.qb-chart-wrap {
+  width: 100%;
+  min-height: 240px;
+  margin-top: 12px;
+}
+
+.qb-chart-empty,
+.qb-status {
+  padding: 18px 0;
+  color: #60758a;
+  font-size: 14px;
+}
+
+.qb-error {
+  padding: 12px 14px;
+  border: 1px solid #efb4b4;
+  border-radius: 8px;
+  background: #fff0f0;
+  color: #9e3030;
+}
+
+.qb-panel-heading {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.qb-panel-heading p {
+  margin: 6px 0 0;
+  color: #60758a;
+  font-size: 13px;
+}
+
+.qb-theme-grid {
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  margin: 16px 0;
+}
+
+.qb-theme-card {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  align-items: flex-start;
+  padding: 16px;
+  color: #18334c;
+  text-align: left;
+  cursor: pointer;
+}
+
+.qb-theme-card.is-selected {
+  border-color: #5276d8;
+  box-shadow: 0 0 0 2px rgb(82 118 216 / 14%);
+}
+
+.qb-theme-card-title {
+  color: #49637b;
+  font-size: 13px;
+  font-weight: 650;
+}
+
+.qb-theme-card strong {
+  margin: 8px 0 2px;
+  font-size: 25px;
+}
+
+.qb-theme-card-meta,
+.qb-theme-sentiments {
+  color: #60758a;
+  font-size: 11px;
+}
+
+.qb-theme-sentiments {
+  margin-top: 9px;
+  font-size: 12px;
+}
+
+.qb-drilldown {
+  margin-top: 18px;
+}
+
+.qb-drilldown h2 {
+  margin-bottom: 14px;
+}
+
+.qb-comment-list {
+  display: grid;
+  gap: 10px;
+}
+
+.qb-comment {
+  padding: 13px;
+  border: 1px solid #e5edf5;
+  border-radius: 9px;
+  background: #fbfdff;
+}
+
+.qb-comment p {
+  margin: 10px 0 0;
+  line-height: 1.5;
+}
+
+.qb-comment-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 14px;
+  color: #60758a;
+  font-size: 12px;
+}
+
+.qb-comment-meta strong {
+  color: #18334c;
+}
+
+.qb-sentiment {
+  font-weight: 700;
+  text-transform: capitalize;
+}
+
+.qb-sentiment-positive {
+  color: #16866a;
+}
+
+.qb-sentiment-mixed {
+  color: #a56d08;
+}
+
+.qb-sentiment-negative {
+  color: #c44141;
+}
+
+@media (max-width: 760px) {
+  .qb-analytics {
+    padding: 18px;
+  }
+
+  .qb-chart-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .qb-chart-wide {
+    grid-column: auto;
+  }
+}
