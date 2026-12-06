@@ -1,6 +1,125 @@
-import React,{useEffect,useState} from 'react';
+import { useEffect, useMemo, useState } from 'react';
+import { fetchAllComments } from './analyticsApi';
 import './member3.css';
-export const API=import.meta.env.VITE_API_URL || 'http://localhost:8000';
-export function useComments(){const [rows,setRows]=useState([]),[error,setError]=useState(''),[loading,setLoading]=useState(true);useEffect(()=>{const c=new AbortController();fetch(`${API}/api/comments`,{signal:c.signal}).then(r=>{if(!r.ok)throw Error(`HTTP ${r.status}`);return r.json()}).then(d=>{const a=Array.isArray(d)?d:d.comments;if(!Array.isArray(a))throw Error('Expected comments array');setRows(a.filter(x=>x.comment?.trim()&&['positive','negative','mixed'].includes(x.sentiment?.toLowerCase())&&x.theme))}).catch(e=>{if(e.name!=='AbortError')setError(e.message)}).finally(()=>setLoading(false));return()=>c.abort()},[]);return {rows,error,loading}}
-export const mismatch=r=>Number(r.rating)===5&&r.sentiment.toLowerCase()==='negative';
-export default function Explorer(){const {rows,error,loading}=useComments();const [filters,F]=useState({}),[q,Q]=useState(''),[only,O]=useState(false);const keys=['sentiment','theme','city','channel','rating'];const shown=rows.filter(r=>keys.every(k=>!filters[k]||String(r[k])===filters[k])&&(!only||mismatch(r))&&`${r.comment} ${r.feedback_id}`.toLowerCase().includes(q.toLowerCase()));return <section className="m3"><h1>Comment Explorer</h1><p>Explore classified customer feedback and rating anomalies.</p><div className="m3stats"><article>Analysed <strong>{rows.length}</strong></article><article>Matching filters <strong>{shown.length}</strong></article><article>Rating mismatches <strong>{rows.filter(mismatch).length}</strong></article></div><div className="m3filters"><input placeholder="Search comments or ID" value={q} onChange={e=>Q(e.target.value)}/>{keys.map(k=><label key={k}>{k}<select value={filters[k]||''} onChange={e=>F({...filters,[k]:e.target.value})}><option value="">All</option>{[...new Set(rows.map(r=>String(r[k])))].sort().map(v=><option key={v}>{v}</option>)}</select></label>)}<label><input type="checkbox" checked={only} onChange={e=>O(e.target.checked)}/> Mismatches only</label><button onClick={()=>{F({});Q('');O(false)}}>Reset</button></div>{loading?<p>Loading feedback…</p>:error?<p role="alert">{error}</p>:<div className="m3table"><table><thead><tr>{['ID','Comment','Rating','Sentiment','Theme','City','Channel','Date'].map(k=><th key={k}>{k}</th>)}</tr></thead><tbody>{shown.map(r=><tr key={r.feedback_id} className={mismatch(r)?'m3warn':''}><td>{r.feedback_id}</td><td>{r.comment}{mismatch(r)&&<small>Rating mismatch</small>}</td><td>{r.rating}/5</td><td>{r.sentiment}</td><td>{r.theme}</td><td>{r.city}</td><td>{r.channel}</td><td>{r.date}</td></tr>)}</tbody></table>{!shown.length&&<p>No matching analysed comments.</p>}</div>}</section>}
+
+const FILTERS = ['sentiment', 'theme', 'city', 'channel', 'rating'];
+
+export function isMismatch(row) {
+  return Number(row.rating) === 5 && row.sentiment?.toLowerCase() === 'negative';
+}
+
+export function useComments() {
+  const [rows, setRows] = useState([]);
+  const [error, setError] = useState('');
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    const controller = new AbortController();
+    fetchAllComments({}, controller.signal)
+      .then(setRows)
+      .catch((cause) => {
+        if (cause.name !== 'AbortError') setError(cause.message);
+      })
+      .finally(() => setLoading(false));
+
+    return () => controller.abort();
+  }, []);
+
+  return { rows, error, loading };
+}
+
+export default function Explorer() {
+  const { rows, error, loading } = useComments();
+  const [filters, setFilters] = useState({});
+  const [search, setSearch] = useState('');
+  const [mismatchesOnly, setMismatchesOnly] = useState(false);
+
+  const shown = useMemo(() => rows.filter((row) => (
+    FILTERS.every((key) => !filters[key] || String(row[key]) === filters[key]) &&
+    (!mismatchesOnly || isMismatch(row)) &&
+    `${row.comment} ${row.feedback_id}`.toLowerCase().includes(search.toLowerCase())
+  )), [filters, mismatchesOnly, rows, search]);
+
+  function resetFilters() {
+    setFilters({});
+    setSearch('');
+    setMismatchesOnly(false);
+  }
+
+  return (
+    <section className="m3">
+      <h1>Comment Explorer</h1>
+      <p>Explore classified customer feedback and rating mismatches.</p>
+
+      <div className="m3stats">
+        <article>Analysed <strong>{rows.length}</strong></article>
+        <article>Matching filters <strong>{shown.length}</strong></article>
+        <article>Rating mismatches <strong>{rows.filter(isMismatch).length}</strong></article>
+      </div>
+
+      <div className="m3filters">
+        <input
+          placeholder="Search comments or ID"
+          value={search}
+          onChange={(event) => setSearch(event.target.value)}
+        />
+        {FILTERS.map((key) => (
+          <label key={key}>
+            {key}
+            <select
+              value={filters[key] || ''}
+              onChange={(event) => setFilters({ ...filters, [key]: event.target.value })}
+            >
+              <option value="">All</option>
+              {[...new Set(rows.map((row) => String(row[key])))].sort().map((value) => (
+                <option key={value} value={value}>{value}</option>
+              ))}
+            </select>
+          </label>
+        ))}
+        <label>
+          <input
+            type="checkbox"
+            checked={mismatchesOnly}
+            onChange={(event) => setMismatchesOnly(event.target.checked)}
+          />
+          Mismatches only
+        </label>
+        <button type="button" onClick={resetFilters}>Reset</button>
+      </div>
+
+      {loading && <p>Loading feedback…</p>}
+      {error && <p role="alert">{error}</p>}
+      {!loading && !error && (
+        <div className="m3table">
+          <table>
+            <thead>
+              <tr>
+                {['ID', 'Comment', 'Rating', 'Sentiment', 'Theme', 'City', 'Channel', 'Date']
+                  .map((heading) => <th key={heading}>{heading}</th>)}
+              </tr>
+            </thead>
+            <tbody>
+              {shown.map((row) => (
+                <tr key={row.feedback_id} className={isMismatch(row) ? 'm3warn' : ''}>
+                  <td>{row.feedback_id}</td>
+                  <td>
+                    {row.comment}
+                    {isMismatch(row) && <small>Rating mismatch</small>}
+                  </td>
+                  <td>{row.rating}/5</td>
+                  <td>{row.sentiment || 'Pending'}</td>
+                  <td>{row.theme || 'Pending'}</td>
+                  <td>{row.city}</td>
+                  <td>{row.channel}</td>
+                  <td>{row.date}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+          {shown.length === 0 && <p>No comments match these filters.</p>}
+        </div>
+      )}
+    </section>
+  );
+}

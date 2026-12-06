@@ -41,7 +41,9 @@ export default function AnalyticsFilters({
             value={filters[key]}
             onChange={(event) => onChange(key, event.target.value)}
           >
-            <option value="">All {label.toLowerCase()}s</option>
+            <option value="">
+              All {key === 'city' ? 'cities' : `${label.toLowerCase()}s`}
+            </option>
             {values.map((value) => (
               <option key={value} value={value}>{value}</option>
             ))}

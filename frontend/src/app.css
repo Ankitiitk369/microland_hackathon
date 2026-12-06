@@ -1,0 +1,296 @@
+:root {
+  font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  color: #18334c;
+  background: #f5f8fc;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  min-width: 320px;
+  min-height: 100vh;
+  margin: 0;
+}
+
+button,
+input,
+select {
+  font: inherit;
+}
+
+.qb-app {
+  min-height: 100vh;
+}
+
+.qb-sidebar {
+  position: fixed;
+  inset: 0 auto 0 0;
+  z-index: 2;
+  display: flex;
+  width: 238px;
+  flex-direction: column;
+  padding: 22px 14px;
+  background: #18334c;
+  color: #fff;
+}
+
+.qb-brand {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  padding: 2px 8px 26px;
+}
+
+.qb-brand-mark {
+  display: grid;
+  width: 38px;
+  height: 38px;
+  place-items: center;
+  border-radius: 11px;
+  background: #83d2b7;
+  color: #18334c;
+  font-size: 21px;
+  font-weight: 800;
+}
+
+.qb-brand strong,
+.qb-brand small {
+  display: block;
+}
+
+.qb-brand strong {
+  font-size: 15px;
+}
+
+.qb-brand small {
+  margin-top: 3px;
+  color: #b7c8d8;
+  font-size: 11px;
+}
+
+.qb-navigation {
+  display: grid;
+  gap: 5px;
+}
+
+.qb-nav-link {
+  padding: 11px 12px;
+  border-radius: 8px;
+  color: #d3dfeb;
+  font-size: 13px;
+  text-decoration: none;
+}
+
+.qb-nav-link:hover,
+.qb-nav-link.is-active {
+  background: #294c69;
+  color: #fff;
+}
+
+.qb-sidebar-note {
+  margin: auto 8px 0;
+  color: #9eb4c9;
+  font-size: 11px;
+}
+
+.qb-app-content {
+  min-height: 100vh;
+  margin-left: 238px;
+}
+
+.qb-topbar {
+  display: flex;
+  min-height: 58px;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 28px;
+  border-bottom: 1px solid #e4ebf2;
+  background: #fff;
+  color: #49637b;
+  font-size: 12px;
+}
+
+.qb-api-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.qb-api-status i {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #16866a;
+}
+
+.qb-api-status.is-checking i {
+  background: #e0a12f;
+}
+
+.qb-api-status.is-unavailable i {
+  background: #d95656;
+}
+
+.qb-page-loading {
+  padding: 28px;
+  color: #60758a;
+}
+
+.qb-upload-page {
+  min-height: calc(100vh - 58px);
+  padding: 30px;
+  background: #f5f8fc;
+}
+
+.qb-upload-page > header {
+  max-width: 760px;
+  margin: 0 auto 22px;
+}
+
+.qb-upload-page > header p {
+  color: #60758a;
+}
+
+.qb-upload-card {
+  max-width: 760px;
+  margin: 0 auto 18px;
+  padding: 22px;
+  border: 1px solid #dbe5ef;
+  border-radius: 12px;
+  background: #fff;
+  box-shadow: 0 2px 8px rgb(34 65 96 / 4%);
+}
+
+.qb-upload-card h2 {
+  margin: 0 0 14px;
+  font-size: 17px;
+}
+
+.qb-upload-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+}
+
+.qb-upload-controls input[type="file"] {
+  max-width: 100%;
+}
+
+.qb-primary-button {
+  min-height: 40px;
+  padding: 9px 14px;
+  border: 0;
+  border-radius: 7px;
+  background: #245eaa;
+  color: #fff;
+  font-weight: 650;
+  cursor: pointer;
+}
+
+.qb-primary-button:disabled {
+  cursor: not-allowed;
+  opacity: .58;
+}
+
+.qb-upload-hint,
+.qb-upload-status {
+  color: #60758a;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.qb-upload-error {
+  padding: 11px 13px;
+  border: 1px solid #efb4b4;
+  border-radius: 8px;
+  background: #fff0f0;
+  color: #9e3030;
+}
+
+.qb-upload-counts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+  gap: 12px;
+  margin-top: 18px;
+}
+
+.qb-upload-counts article {
+  padding: 13px;
+  border-radius: 8px;
+  background: #f5f8fc;
+}
+
+.qb-upload-counts span,
+.qb-upload-counts strong {
+  display: block;
+}
+
+.qb-upload-counts span {
+  color: #60758a;
+  font-size: 12px;
+}
+
+.qb-upload-counts strong {
+  margin-top: 5px;
+  font-size: 22px;
+}
+
+.qb-progress-track {
+  height: 9px;
+  overflow: hidden;
+  margin: 14px 0 8px;
+  border-radius: 20px;
+  background: #e8eef4;
+}
+
+.qb-progress-track span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: #16866a;
+  transition: width .2s ease;
+}
+
+@media (max-width: 760px) {
+  .qb-sidebar {
+    position: static;
+    width: auto;
+    padding: 13px;
+  }
+
+  .qb-brand {
+    padding-bottom: 12px;
+  }
+
+  .qb-navigation {
+    display: flex;
+    overflow-x: auto;
+    gap: 4px;
+  }
+
+  .qb-nav-link {
+    flex: 0 0 auto;
+  }
+
+  .qb-sidebar-note {
+    display: none;
+  }
+
+  .qb-app-content {
+    margin-left: 0;
+  }
+
+  .qb-topbar {
+    min-height: 48px;
+    padding: 0 16px;
+  }
+
+  .qb-upload-page {
+    padding: 20px 14px;
+  }
+}
