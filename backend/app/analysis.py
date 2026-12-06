@@ -1,3 +1,5 @@
+"""CSV ingestion, cache-aware batch processing, and reusable feedback queries."""
+
 import hashlib
 import logging
 import os
@@ -24,10 +26,12 @@ class CSVValidationError(ValueError):
 
 
 def content_hash(comment: str) -> str:
+    """Build a stable cache key so unchanged comment text is not classified twice."""
     return hashlib.sha256(comment.encode("utf-8")).hexdigest()
 
 
 def validate_csv_rows(rows: list[dict[str, str | None]], fieldnames: list[str] | None) -> list[dict[str, Any]]:
+    """Validate metadata for every row while retaining blank comments for accurate counts."""
     if not fieldnames:
         raise CSVValidationError(["CSV must have a header row."])
     columns = {name.strip() for name in fieldnames if name}
@@ -89,6 +93,7 @@ def validate_csv_rows(rows: list[dict[str, str | None]], fieldnames: list[str] |
 
 
 def import_feedback(session: Session, rows: list[dict[str, Any]]) -> dict[str, int]:
+    """Replace the active dataset; historical classifications remain reusable by content hash."""
     session.query(Feedback).delete()
     for row in rows:
         session.add(Feedback(**row))
@@ -106,6 +111,7 @@ def _now() -> datetime:
 
 
 def start_analysis(session: Session) -> AnalysisRun:
+    """Create one run and reject concurrent runs against the same active dataset."""
     active = session.scalar(
         select(AnalysisRun).where(AnalysisRun.status.in_(("queued", "running"))).limit(1)
     )
@@ -144,6 +150,7 @@ def _batch_size() -> int:
 
 
 def run_analysis(session_factory: sessionmaker, run_id: str) -> None:
+    """Classify only cache misses and commit each batch so completed work survives failures."""
     session = session_factory()
     try:
         run = session.get(AnalysisRun, run_id)
@@ -157,6 +164,7 @@ def run_analysis(session_factory: sessionmaker, run_id: str) -> None:
         rows = [item for item in rows if item.comment.strip()]
         uncached: list[Feedback] = []
         cached_count = 0
+        # Match both the ID and exact comment hash; a changed comment must be reclassified.
         for item in rows:
             cached = session.get(Classification, (item.feedback_id, item.content_hash))
             if cached:
@@ -166,6 +174,7 @@ def run_analysis(session_factory: sessionmaker, run_id: str) -> None:
         run.cached_count = cached_count
         run.pending_count = len(uncached)
         run.updated_at = _now()
+        # Per-batch commits preserve successful classifications if a later request fails.
         session.commit()
 
         batch_size = _batch_size()
@@ -224,6 +233,7 @@ def feedback_statement(
     sentiment: str | None = None,
     theme: str | None = None,
 ):
+    """Build a shared filter query, joining only the classification for current content."""
     statement = select(Feedback, Classification).outerjoin(
         Classification,
         and_(

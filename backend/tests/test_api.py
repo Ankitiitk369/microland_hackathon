@@ -1,3 +1,5 @@
+"""API-level tests using isolated SQLite databases and a deterministic AI double."""
+
 import zipfile
 from pathlib import Path
 
@@ -23,6 +25,7 @@ def dataset_csv() -> bytes:
 
 
 def test_real_dataset_upload_and_cached_batch_analysis(client, monkeypatch):
+    """The supplied 200 rows yield 195 batched classifications and cache on rerun."""
     batches = []
 
     def fake_classifier(comments):
@@ -86,6 +89,7 @@ def test_real_dataset_upload_and_cached_batch_analysis(client, monkeypatch):
 
 
 def test_upload_rejects_missing_columns_without_replacing_dataset(client):
+    """Invalid uploads leave the previous active dataset intact."""
     valid_response = client.post(
         "/api/upload",
         files={
@@ -108,6 +112,7 @@ def test_upload_rejects_missing_columns_without_replacing_dataset(client):
 
 
 def test_analysis_failure_is_visible_and_successful_data_is_not_faked(client, monkeypatch):
+    """A provider error is visible and never creates a successful-looking classification."""
     from app import analysis
 
     client.post(
@@ -139,6 +144,7 @@ def test_analysis_failure_is_visible_and_successful_data_is_not_faked(client, mo
 
 
 def test_csv_rejects_duplicate_ids(client):
+    """Duplicate feedback IDs reject the upload before database replacement."""
     csv_bytes = (
         b"feedback_id,date,city,channel,rating,comment\n"
         b"FB1,2026-09-01,Delhi,Email,5,Great\n"
@@ -150,6 +156,7 @@ def test_csv_rejects_duplicate_ids(client):
 
 
 def test_partial_batch_failure_preserves_successful_results_for_retry(client, monkeypatch):
+    """A later batch failure leaves prior results cached for the next run."""
     from app import analysis
 
     records = ["feedback_id,date,city,channel,rating,comment"]

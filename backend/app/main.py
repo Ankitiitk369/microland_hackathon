@@ -1,3 +1,5 @@
+"""FastAPI routes and backend-calculated analytics for the QuickBite frontend."""
+
 import csv
 import io
 import logging
@@ -34,6 +36,7 @@ MAX_UPLOAD_BYTES = 10 * 1024 * 1024
 
 
 def _ok(data: Any):
+    """Keep successful payloads consistent across every endpoint."""
     return {"data": data, "error": None}
 
 
@@ -88,6 +91,7 @@ def _filter_values(
 
 
 def _theme_breakdown(db: Session) -> list[dict[str, Any]]:
+    """Aggregate only classifications belonging to the currently uploaded content."""
     statement = (
         select(Classification.theme, Classification.sentiment, func.count())
         .join(
@@ -114,6 +118,7 @@ def _theme_breakdown(db: Session) -> list[dict[str, Any]]:
 
 
 def _dashboard_data(rows) -> dict[str, Any]:
+    """Calculate dashboard figures from filtered rows; unclassified rows add no sentiment."""
     total_feedback = len(rows)
     valid_rows = [(feedback, classification) for feedback, classification in rows if feedback.comment.strip()]
     sentiments = {"positive": 0, "negative": 0, "mixed": 0}
@@ -159,6 +164,7 @@ def _dashboard_data(rows) -> dict[str, Any]:
 def create_app(database_url: str | None = None) -> FastAPI:
     @asynccontextmanager
     async def lifespan(app: FastAPI):
+        # Keep database resources scoped to the app so tests can supply isolated databases.
         engine, factory = build_database(database_url)
         app.state.engine = engine
         app.state.session_factory = factory
@@ -219,10 +225,12 @@ def create_app(database_url: str | None = None) -> FastAPI:
 
     @app.get("/api/health")
     def health():
+        """Report API availability without exposing provider configuration."""
         return _ok({"status": "ok"})
 
     @app.post("/api/upload")
     async def upload_csv(request: Request, file: UploadFile = File(...)):
+        """Validate the complete CSV before atomically replacing the active feedback set."""
         contents = await file.read(MAX_UPLOAD_BYTES + 1)
         if len(contents) > MAX_UPLOAD_BYTES:
             raise HTTPException(status_code=413, detail="CSV exceeds the 10 MB upload limit.")
@@ -237,6 +245,7 @@ def create_app(database_url: str | None = None) -> FastAPI:
             raise HTTPException(status_code=422, detail=exc.errors) from exc
         db = session_for(request)
         try:
+            # Serialize upload and analysis startup so an active run cannot change datasets.
             with request.app.state.analysis_start_lock:
                 active = db.scalar(
                     select(AnalysisRun)
@@ -265,6 +274,7 @@ def create_app(database_url: str | None = None) -> FastAPI:
 
     @app.post("/api/analyze", status_code=202)
     def analyze(background_tasks: BackgroundTasks, request: Request):
+        """Queue background processing and return an ID the client can poll for progress."""
         db = session_for(request)
         try:
             with request.app.state.analysis_start_lock:
@@ -302,6 +312,7 @@ def create_app(database_url: str | None = None) -> FastAPI:
         sentiment: str | None = None,
         theme: str | None = None,
     ):
+        """Apply one shared filter set before calculating every KPI and chart series."""
         if date_from and date_to and date_from > date_to:
             raise HTTPException(status_code=422, detail="date_from must not be after date_to.")
         db = session_for(request)
@@ -389,6 +400,7 @@ def create_app(database_url: str | None = None) -> FastAPI:
 
     @app.post("/api/summary/generate")
     def summary(request: Request):
+        """Supply computed counts and samples to AI; the model writes narrative, not metrics."""
         db = session_for(request)
         try:
             all_rows = db.execute(feedback_statement()).all()

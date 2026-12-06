@@ -1,3 +1,5 @@
+"""SQLAlchemy schema and connection setup for persisted feedback and analysis state."""
+
 import os
 from datetime import date, datetime, timezone
 from pathlib import Path
@@ -11,6 +13,8 @@ class Base(DeclarativeBase):
 
 
 class Feedback(Base):
+    """Latest uploaded row for each feedback ID, including its content fingerprint."""
+
     __tablename__ = "feedback"
 
     feedback_id: Mapped[str] = mapped_column(String, primary_key=True)
@@ -23,6 +27,8 @@ class Feedback(Base):
 
 
 class Classification(Base):
+    """Reusable AI result keyed by feedback ID and the exact comment version."""
+
     __tablename__ = "classifications"
 
     feedback_id: Mapped[str] = mapped_column(String, primary_key=True)
@@ -35,6 +41,8 @@ class Classification(Base):
 
 
 class AnalysisRun(Base):
+    """Progress and error state for each upload analysis attempt."""
+
     __tablename__ = "analysis_runs"
 
     run_id: Mapped[str] = mapped_column(String, primary_key=True)
@@ -56,6 +64,7 @@ class AnalysisRun(Base):
 
 
 def build_database(url: str | None = None):
+    """Create tables and return an engine-bound session factory for the API lifespan."""
     if url is None:
         db_path = Path(os.getenv("QUICKBITE_DB_PATH", Path(__file__).resolve().parents[1] / "quickbite.db"))
         db_path.parent.mkdir(parents=True, exist_ok=True)
