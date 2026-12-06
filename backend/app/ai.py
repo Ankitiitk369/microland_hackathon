@@ -1,4 +1,4 @@
-"""Provider integration, response validation, and canonicalization for AI features."""
+"""Connect to AI providers and check their responses."""
 
 import json
 import logging
@@ -11,7 +11,7 @@ from openai import OpenAI
 
 logger = logging.getLogger(__name__)
 
-# A fixed vocabulary keeps model wording from splitting one issue across dashboard themes.
+# Use one set of theme names so similar issues get the same label.
 CANONICAL_THEMES = (
     "Delivery Delay",
     "Order Accuracy",
@@ -26,7 +26,7 @@ CANONICAL_THEMES = (
     "Other",
 )
 
-# Common model synonyms are folded into the dashboard vocabulary after classification.
+# Map common AI wording to the standard theme names.
 _THEME_ALIASES = {
     "delivery delay": "Delivery Delay",
     "late delivery": "Delivery Delay",
@@ -89,7 +89,7 @@ class Provider:
 
 
 def _providers() -> list[Provider]:
-    """Return configured providers in preference order: Gemini first, then Groq."""
+    """Set up available providers, trying Gemini before Groq."""
     providers = []
     gemini_key = os.getenv("GEMINI_API_KEY")
     groq_key = os.getenv("GROQ_API_KEY")
@@ -134,7 +134,7 @@ def _request(provider: Provider, system_prompt: str, user_prompt: str, json_mode
 
 
 def _with_provider_fallback(system_prompt: str, user_prompt: str, json_mode: bool) -> str:
-    """Retry transient provider errors, then try the next configured provider."""
+    """Retry a provider, then try the next one if it keeps failing."""
     providers = _providers()
     if not providers:
         raise AIConfigurationError(
@@ -162,7 +162,7 @@ def _with_provider_fallback(system_prompt: str, user_prompt: str, json_mode: boo
 
 
 def canonicalize_theme(value: str) -> str:
-    """Normalize a recognized theme spelling or reject it instead of inventing a bucket."""
+    """Convert a recognized theme name to its standard spelling."""
     key = " ".join(value.strip().lower().split())
     canonical = _THEME_ALIASES.get(key)
     if canonical:
@@ -174,7 +174,7 @@ def canonicalize_theme(value: str) -> str:
 
 
 def _parse_classifications(content: str, expected_ids: set[str]) -> list[dict[str, str]]:
-    """Accept only a complete, duplicate-free response for the requested batch."""
+    """Check that the AI returned one valid result for every requested comment."""
     try:
         payload = json.loads(content)
     except json.JSONDecodeError as exc:
@@ -219,7 +219,7 @@ def _parse_classifications(content: str, expected_ids: set[str]) -> list[dict[st
 
 
 def classify_batch(comments: list[dict[str, str]]) -> list[dict[str, str]]:
-    """Classify a batch while keeping customer text separate from system instructions."""
+    """Classify a batch and treat customer comments as data, not instructions."""
     expected_ids = {item["feedback_id"] for item in comments}
     system_prompt = (
         "You classify customer feedback for a food-delivery service. Understand English and Hinglish "
@@ -236,7 +236,7 @@ def classify_batch(comments: list[dict[str, str]]) -> list[dict[str, str]]:
 
 
 def generate_summary(statistics: dict[str, Any]) -> str:
-    """Ask the model for narrative only; all report figures come from backend statistics."""
+    """Ask AI to write the report; use backend-calculated numbers without changing them."""
     system_prompt = (
         "Write a concise, management-ready customer feedback summary using only the supplied statistics "
         "and representative comments. Use supplied counts exactly; do not calculate, infer, or invent "
